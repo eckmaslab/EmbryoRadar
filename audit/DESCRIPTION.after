@@ -1,0 +1,20 @@
+Package: EmbryoRadar
+Type: Package
+Title: Pre-Implantation Embryo Classification
+Version: 1.0.1
+Authors@R: c(
+    person(given = "Tongtong", family = "Wang", email = "tongtong.wang1210@gmail.com", role = c("aut", "cre")),
+    person(given = "Benjamín", family = "Hernández-Rodríguez", email = "Benjamin.HernandezRodriguez@petermac.org", role = c("aut", "ctb"))
+    )
+Description: Load bundled pre-implantation embryo classifiers, calculate
+    transcripts per million, and predict expression resemblance using weighted
+    gene-pair rules in sample blocks. Core matrix inference uses only R.
+License: GPL-3 + file LICENSE
+Encoding: UTF-8
+Depends:
+    R (>= 3.5.0)
+Suggests:
+    Biobase,
+    Matrix,
+    multiclassPairs,
+    switchBox

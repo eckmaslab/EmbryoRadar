@@ -49,16 +49,11 @@
 #' length(mod$features)
 #' }
 #'
-#' @import data.table
-#' @import multiclassPairs
-#' @seealso
-#' \code{\link{predPIE2.0}}, \code{\link{compute_TE_singscores}},
-#' \code{\link{load_TE_gene_sets}}
 #' @export
 load_models <- function(model = c("trimmed","200","30","10"),
                         input_gene_annotations = c("original","ensembl","gene_name")) {
-  require(data.table)
-  require(multiclassPairs)
+  model <- match.arg(model)
+  input_gene_annotations <- match.arg(input_gene_annotations)
 
   data_dir <- system.file("extdata/classifier2.0", package = "EmbryoRadar")
 
@@ -69,8 +64,10 @@ load_models <- function(model = c("trimmed","200","30","10"),
                        "10"  = "all_gene_ground_truth_classifier2.0_10_with_Normal.rds"
   )
 
-  lr <- readRDS(file.path(data_dir, model_file))
-  geneAnnPIE <- readRDS(file.path(data_dir, "geneAnnPIE.rds"))
+  lr <- readRDS(.resource_path(model_file))
+  geneAnnPIE <- readRDS(.resource_path("geneAnnPIE.rds"))
+  # Serialized data.table columns are ordinary vectors; no data.table methods needed.
+  class(geneAnnPIE) <- "data.frame"
 
   if (input_gene_annotations[1] == "ensembl") {
     geneAnnPIE$ensembl <- gsub("\\..*$","",geneAnnPIE$gene_id)
@@ -93,6 +90,11 @@ load_models <- function(model = c("trimmed","200","30","10"),
     }
   }
 
+  # Public class vocabulary; serialized files, rule labels and weights stay intact.
+  class_names <- names(lr$classifiers)
+  class_names[class_names == "ICM"] <- "EPI"
+  class_names[class_names == "Normal"] <- "Adult"
+  names(lr$classifiers) <- class_names
   features <- unique(unlist(lapply(lr$classifiers, function(x) unique(c(x$TSPs[,1], x$TSPs[,2])))))
   list(model = lr, features = features)
 }

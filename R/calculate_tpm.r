@@ -33,15 +33,16 @@
 #' head(tpm)
 #' }
 #'
-#' @import data.table
-#' @seealso \code{\link{compute_TE_singscores}}, \code{\link{load_TE_gene_sets}}
 #' @export
 #'
 calculate_tpm <- function(raw_counts, gene_lengths) {
-  library(data.table)
+  if (!is.numeric(gene_lengths) || length(gene_lengths) != nrow(raw_counts))
+    stop("gene_lengths must be numeric with one length per count row.")
   if (!is.matrix(raw_counts)) raw_counts <- as.matrix(raw_counts)
+  if (!is.numeric(raw_counts) || any(raw_counts < 0, na.rm = TRUE) ||
+      any(is.infinite(raw_counts))) stop("raw_counts must contain nonnegative finite counts or NA.")
   gene_lengths_kb <- gene_lengths / 1000
-  valid <- which(!is.na(gene_lengths_kb) & gene_lengths_kb > 0)
+  valid <- which(is.finite(gene_lengths_kb) & gene_lengths_kb > 0)
   counts_valid <- raw_counts[valid, , drop = FALSE]
   lengths_valid <- gene_lengths_kb[valid]
   rpk <- counts_valid / lengths_valid

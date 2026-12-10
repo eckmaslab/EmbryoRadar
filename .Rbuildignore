@@ -3,3 +3,6 @@
 ^\.Renviron$
 ^\.Rprofile$
 ^config\.yml$
+^extras$
+^audit$
+^INSTALLATION_AUDIT.md$

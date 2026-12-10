@@ -1,0 +1,240 @@
+[
+  {
+    "original": "inst/extdata/classifier2.0/1-s2.0-S0092867418307931-mmc1.xlsx",
+    "current": "extras/extdata/classifier2.0/1-s2.0-S0092867418307931-mmc1.xlsx",
+    "bytes": 280356,
+    "sha256": "565ccd4e713ea617feea67b35ff871571998470a2ce0c5e1e1e8632937362364",
+    "unchanged": true
+  },
+  {
+    "original": "inst/extdata/classifier2.0/1-s2.0-S0092867418311784-mmc4.xlsx",
+    "current": "extras/extdata/classifier2.0/1-s2.0-S0092867418311784-mmc4.xlsx",
+    "bytes": 56951,
+    "sha256": "4506950d3b413d571423d9a30308a43905e001a3de1327fd4aba5bb1c7436cb4",
+    "unchanged": true
+  },
+  {
+    "original": "inst/extdata/classifier2.0/1-s2.0-S1535610818301223-mmc4.xlsx",
+    "current": "extras/extdata/classifier2.0/1-s2.0-S1535610818301223-mmc4.xlsx",
+    "bytes": 30327,
+    "sha256": "bb1e5003b3bc422f88803e2cc0801a39b5a7ced6a66ed3440d61761f9ed91c6f",
+    "unchanged": true
+  },
+  {
+    "original": "inst/extdata/classifier2.0/E2F_target_gs.rds",
+    "current": "extras/extdata/classifier2.0/E2F_target_gs.rds",
+    "bytes": 9568,
+    "sha256": "b5c7ca74535eb19247fe40f46b0f14e327cbb479098b682ea4a12deaefc466f3",
+    "unchanged": true
+  },
+  {
+    "original": "inst/extdata/classifier2.0/GSE232692_TPM_AllSamples_ver2.csv.gz",
+    "current": "extras/extdata/classifier2.0/GSE232692_TPM_AllSamples_ver2.csv.gz",
+    "bytes": 1392211,
+    "sha256": "8e5c74d7a0af23030f4aa8f9d1a38cd7976f908db4586f2863192a1bcb5aa53d",
+    "unchanged": true
+  },
+  {
+    "original": "inst/extdata/classifier2.0/GSE232692_exprset.rds",
+    "current": "extras/extdata/classifier2.0/GSE232692_exprset.rds",
+    "bytes": 24051,
+    "sha256": "c47b80671f83b59ceff50a88c601d102c7eb656a9a43301faace9892c6ab6fb5",
+    "unchanged": true
+  },
+  {
+    "original": "inst/extdata/classifier2.0/TT_TCGA_UVM.rds",
+    "current": "extras/extdata/classifier2.0/TT_TCGA_UVM.rds",
+    "bytes": 2357885,
+    "sha256": "084827d081de0e9a1e47d280a223e23f262a5d5b6715f957bfc91a9cf7e06c84",
+    "unchanged": true
+  },
+  {
+    "original": "inst/extdata/classifier2.0/ValCo2_tpm_resistance.csv",
+    "current": "extras/extdata/classifier2.0/ValCo2_tpm_resistance.csv",
+    "bytes": 1111515,
+    "sha256": "20d85a3e22ccbadb1cccc9c6e2740b4841e8e4855266980c8b36249846a89b93",
+    "unchanged": true
+  },
+  {
+    "original": "inst/extdata/classifier2.0/all_gene_ground_truth_classifier2.0_10_with_Normal.rds",
+    "current": "inst/extdata/classifier2.0/all_gene_ground_truth_classifier2.0_10_with_Normal.rds",
+    "bytes": 2179,
+    "sha256": "969c062b126f9f830421e6da98b7a3dd66ab37eb24e63d292fbd473452efa8b4",
+    "unchanged": true
+  },
+  {
+    "original": "inst/extdata/classifier2.0/all_gene_ground_truth_classifier2.0_200_with_Normal.rds",
+    "current": "inst/extdata/classifier2.0/all_gene_ground_truth_classifier2.0_200_with_Normal.rds",
+    "bytes": 37155,
+    "sha256": "9f3a7218c87610f8b79c67b314b87f0bd1db231c37d1b51d0d02984ccc13febb",
+    "unchanged": true
+  },
+  {
+    "original": "inst/extdata/classifier2.0/all_gene_ground_truth_classifier2.0_30_with_Normal.rds",
+    "current": "inst/extdata/classifier2.0/all_gene_ground_truth_classifier2.0_30_with_Normal.rds",
+    "bytes": 5886,
+    "sha256": "fa883e9652636eddaa091cb2155fd1e9ce5f07dbdc4c6fb77f6df51f14e14951",
+    "unchanged": true
+  },
+  {
+    "original": "inst/extdata/classifier2.0/cor_TE_genes_tcga_skcm.csv",
+    "current": "extras/extdata/classifier2.0/cor_TE_genes_tcga_skcm.csv",
+    "bytes": 2729248,
+    "sha256": "3b1a71b79fdbc851d2a5ee61205da1237769eefb0fa0e64acbee216ebbd26b6a",
+    "unchanged": true
+  },
+  {
+    "original": "inst/extdata/classifier2.0/embryo_prob_by_class.rds",
+    "current": "extras/extdata/classifier2.0/embryo_prob_by_class.rds",
+    "bytes": 1007877,
+    "sha256": "dbe5ddf8fac869419212e2795bc1f09ce57e102dedaa58339a5040c231708016",
+    "unchanged": true
+  },
+  {
+    "original": "inst/extdata/classifier2.0/embryo_threshold_roc_30.csv",
+    "current": "inst/extdata/classifier2.0/embryo_threshold_roc_30.csv",
+    "bytes": 534,
+    "sha256": "93a5322b8376adabcb0372a4cbf847609c8ba164f2a53a2fdba2be9aeda3ba6d",
+    "unchanged": true
+  },
+  {
+    "original": "inst/extdata/classifier2.0/feats.rds",
+    "current": "extras/extdata/classifier2.0/feats.rds",
+    "bytes": 8195,
+    "sha256": "e9a4141a39a18d9c44e5406a73dbc6f418fc8d2616de33f34432228aed12e351",
+    "unchanged": true
+  },
+  {
+    "original": "inst/extdata/classifier2.0/final_intersecting_genesets.rds",
+    "current": "extras/extdata/classifier2.0/final_intersecting_genesets.rds",
+    "bytes": 26201,
+    "sha256": "a2b4632235177f732668f89658eea2d7b3dfff95df009e147555ea2b50a6123b",
+    "unchanged": true
+  },
+  {
+    "original": "inst/extdata/classifier2.0/geneAnnPIE.rds",
+    "current": "inst/extdata/classifier2.0/geneAnnPIE.rds",
+    "bytes": 1639648,
+    "sha256": "1c31c0a05d453baaac0c81f22eba3abc861fc29dee0751cf0a7ff7dbe1c0c533",
+    "unchanged": true
+  },
+  {
+    "original": "inst/extdata/classifier2.0/hESCs_LiCAT_R_Rep2_featureCounts.txt",
+    "current": "extras/extdata/classifier2.0/hESCs_LiCAT_R_Rep2_featureCounts.txt",
+    "bytes": 39074446,
+    "sha256": "627fff119bd43f2d0c6adae01615c32c01d9a08312c733a3ba8670c737f26453",
+    "unchanged": true
+  },
+  {
+    "original": "inst/extdata/classifier2.0/kTSP_newTPMspcbcplusgtex_GeneSubset200rules_model.rds",
+    "current": "extras/extdata/classifier2.0/kTSP_newTPMspcbcplusgtex_GeneSubset200rules_model.rds",
+    "bytes": 32919,
+    "sha256": "e3dc01a77cb04941b099546227e2af75ef912215c771548a8c14bcf8a516ab4b",
+    "unchanged": true
+  },
+  {
+    "original": "inst/extdata/classifier2.0/luadxlung_SSP_logTPM_classifier_TCseq_Feat.RDS",
+    "current": "extras/extdata/classifier2.0/luadxlung_SSP_logTPM_classifier_TCseq_Feat.RDS",
+    "bytes": 4043,
+    "sha256": "12e78d3129da3ee6f01a2edd68f0e2c4545471780232a91be72bcb9f284b7340",
+    "unchanged": true
+  },
+  {
+    "original": "inst/extdata/classifier2.0/markers_up_dn_separated.rds",
+    "current": "extras/extdata/classifier2.0/markers_up_dn_separated.rds",
+    "bytes": 18081,
+    "sha256": "79089cb456f28b343e3fbaf9e3c4073d653afb92edeb77823050a5bfa2253a72",
+    "unchanged": true
+  },
+  {
+    "original": "inst/extdata/classifier2.0/mmc3-2.xlsx",
+    "current": "extras/extdata/classifier2.0/mmc3-2.xlsx",
+    "bytes": 793899,
+    "sha256": "130fecf03459c79be648abba5e119225c688ec107b1128cd5f0448d3687d3997",
+    "unchanged": true
+  },
+  {
+    "original": "inst/extdata/classifier2.0/rb_target_gs.rds",
+    "current": "extras/extdata/classifier2.0/rb_target_gs.rds",
+    "bytes": 560,
+    "sha256": "3053b2713680d9d27d1d19ef70744814254d3c6207ae194942fb2561f26c0e7b",
+    "unchanged": true
+  },
+  {
+    "original": "inst/extdata/classifier2.0/reactome_keratinization.rds",
+    "current": "extras/extdata/classifier2.0/reactome_keratinization.rds",
+    "bytes": 777,
+    "sha256": "9a4cb56e622d6076cf400e300abfd0fe3d9bfa82e6b0bf3173a98c955ea64573",
+    "unchanged": true
+  },
+  {
+    "original": "inst/extdata/classifier2.0/science.ade6289_table_s5.xlsx",
+    "current": "extras/extdata/classifier2.0/science.ade6289_table_s5.xlsx",
+    "bytes": 18359,
+    "sha256": "788e8857bea34b9893a6d281ceb9f18c4d716253f56e7c66ab7ca1a6dcaf0bd7",
+    "unchanged": true
+  },
+  {
+    "original": "inst/extdata/classifier2.0/simulation_2.0_threshold.csv",
+    "current": "inst/extdata/classifier2.0/simulation_2.0_threshold.csv",
+    "bytes": 2826,
+    "sha256": "79d5b649d64c1ddb692b4fe2d150bd4317b6feb0f7eca3239041501afaba9060",
+    "unchanged": true
+  },
+  {
+    "original": "inst/extdata/classifier2.0/top_table_deglist_Maternal_KIRC_as_num_trimmed_200_rules.rds",
+    "current": "extras/extdata/classifier2.0/top_table_deglist_Maternal_KIRC_as_num_trimmed_200_rules.rds",
+    "bytes": 4230289,
+    "sha256": "fb60095be269f449a295d50874403255433ef5a45e416165330392c1eb7c6e2d",
+    "unchanged": true
+  },
+  {
+    "original": "inst/extdata/classifier2.0/top_table_deglist_skcm_te_num_200_rules.rds",
+    "current": "extras/extdata/classifier2.0/top_table_deglist_skcm_te_num_200_rules.rds",
+    "bytes": 8178124,
+    "sha256": "a13badda6b026ae0211391ecde0b5ae20ce133aece2af09e7373347a8441832d",
+    "unchanged": true
+  },
+  {
+    "original": "inst/extdata/classifier2.0/top_table_deglist_te_skcm_all_contrast_ccle.rds",
+    "current": "extras/extdata/classifier2.0/top_table_deglist_te_skcm_all_contrast_ccle.rds",
+    "bytes": 10172182,
+    "sha256": "aca9216702652a1749249e9465386c27ca3bbaafa711aec3921924a0e3dd836a",
+    "unchanged": true
+  },
+  {
+    "original": "inst/extdata/classifier2.0/top_table_deglist_te_skcm_all_contrast_tcga.rds",
+    "current": "extras/extdata/classifier2.0/top_table_deglist_te_skcm_all_contrast_tcga.rds",
+    "bytes": 39385122,
+    "sha256": "9f6e6fbade98bf773b4f698c3f35cbea5da90e6c2f1195908be22f90f53ca682",
+    "unchanged": true
+  },
+  {
+    "original": "inst/extdata/classifier2.0/top_table_deglist_te_skcm_as_num_trimmed_200_rules.rds",
+    "current": "extras/extdata/classifier2.0/top_table_deglist_te_skcm_as_num_trimmed_200_rules.rds",
+    "bytes": 4152897,
+    "sha256": "4bf1cdf606521bd923cebbcb0a74d9f68054e1bd8415d9e1c7aa5bbba5702c50",
+    "unchanged": true
+  },
+  {
+    "original": "inst/extdata/classifier2.0/tretinoin_gs.rds",
+    "current": "extras/extdata/classifier2.0/tretinoin_gs.rds",
+    "bytes": 6986,
+    "sha256": "30373d05615a0eef38ec5a4b63f7ee3913ddf0673554f4894994ac0c37e76e8b",
+    "unchanged": true
+  },
+  {
+    "original": "inst/extdata/classifier2.0/trimmed_EmbryoRadar_model_hopefully_final_260203.rds",
+    "current": "extras/extdata/classifier2.0/trimmed_EmbryoRadar_model_hopefully_final_260203.rds",
+    "bytes": 32763,
+    "sha256": "ed5450ff526e8fdcfd185a37294be653767ded6c41cb51b633ed836ff05043ef",
+    "unchanged": true
+  },
+  {
+    "original": "inst/extdata/classifier2.0/trimmed_EmbryoRadar_with_sc_model_hopefully_final_260220.rds",
+    "current": "inst/extdata/classifier2.0/trimmed_EmbryoRadar_with_sc_model_hopefully_final_260220.rds",
+    "bytes": 40634,
+    "sha256": "000c23975210ede130f0c580bae69d2d784b5ed4358b5c9055f3c21701ce1f81",
+    "unchanged": true
+  }
+]

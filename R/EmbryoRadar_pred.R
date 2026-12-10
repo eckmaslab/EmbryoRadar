@@ -1,201 +1,122 @@
-#' Predict developmental lineage or transcriptional class using the PIE classifier
-#'
-#' This is the main prediction function of the \pkg{EmbryoRadar} package.
-#' It applies the Pre-Implantation Embryo (PIE) classifier to expression data
-#' (bulk or single-cell) to estimate similarity with developmental or
-#' transcriptional lineages such as Maternal, ZGA, Morula, EPI, TE, or Adult.
-#'
-#' @param ExpressionSet A \code{Biobase::ExpressionSet} object containing
-#'   log-transformed or Adultized expression data. Row names should be gene
-#'   identifiers and column names should correspond to samples.
-#' @param classes Optional character vector specifying which classes to predict.
-#'   Defaults to all classes available in the selected model.
-#' @param model Character string specifying the trained model to use.
-#'   One of \code{"200"}, \code{"30"}, or \code{"10"}.
-#'   \itemize{
-#'     \item \code{"200"} – Classifier trained with 200 k-TSP rules (full model)
-#'     \item \code{"30"} – Classifier trained with 30 k-TSP rules (bulk/well-based behaviour; supports tissue thresholds)
-#'     \item \code{"10"} – Classifier trained with 10 k-TSP rules (mini model)
-#'   }
-#' @param default_threshold Numeric; default threshold for classification when
-#'   tissue-specific thresholds are unavailable. Default is \code{0.5}.
-#' @param max_score Logical; if \code{TRUE}, assigns each sample to the class
-#'   with the highest score passing threshold criteria. Default is \code{FALSE}.
-#' @param singscore Logical; if \code{TRUE}, applies \code{\link{singscore}}
-#'   to rank-based scoring of TSP rules instead of pairwise comparison.
-#' @param weighted Logical; if \code{TRUE}, uses classifier rule weights for
-#'   scoring aggregation (available when \code{singscore = TRUE}).
-#' @param sumddCT Logical; if \code{TRUE}, computes the mean ΔΔCT score for
-#'   each TSP rule (used in qPCR-based experiments).
-#' @param ref Optional reference sample or group for ΔΔCT Adultization.
-#' @param input_gene_annotations Character string specifying how input genes
-#'   are annotated: one of \code{"original"}, \code{"ensembl"}, or
-#'   \code{"gene_name"}.
-#' @param threshold Character string specifying which threshold set to use for
-#'   classification. One of \code{"default"}, \code{"simulation_2.0"},
-#'   \code{"refined"}, or \code{"stringent"}.
-#' @param tissue_origin Optional character string specifying the tissue type
-#'   for applying tissue-specific thresholds (relevant for the \code{"30"} model).
-#'
-#' @details
-#' This function loads the trained multiclass pairwise comparison models via
-#' \code{\link{load_models}} and applies them to an input expression dataset.
-#' Depending on the parameters, it supports three main scoring modes:
-#' \enumerate{
-#'   \item **TSP prediction (default):** Standard multiclassPairs rule-based
-#'         scoring using log-expression values.
-#'   \item **Singscore mode:** Rank-based scoring via
-#'         \code{singscore::simpleScore()} for robustness in single-cell data.
-#'   \item **ΔΔCT mode:** Mean ΔΔCT calculation for rule pairs, suited for qPCR.
-#' }
-#'
-#' @return A list with three elements:
-#' \describe{
-#'   \item{\code{model}}{The trained classifier object loaded via
-#'         \code{\link{load_models}}.}
-#'   \item{\code{prediction}}{A \code{data.frame} containing class probabilities
-#'         or scores for each sample.}
-#'   \item{\code{features}}{A vector of all genes used by the model.}
-#' }
-#'
-#' @examples
-#' \dontrun{
-#' library(Biobase)
-#' data <- readRDS(system.file("extdata/classifier2.0/GSE232692_exprset.rds",
-#'                             package = "EmbryoRadar"))
-#' res <- predPIE2.0(ExpressionSet = data,
-#'                   model = "200",
-#'                   input_gene_annotations = "ensembl",
-#'                   threshold = "simulation_2.0")
-#' head(res$prediction)
-#' }
-#'
-#' @import data.table
-#' @import multiclassPairs
-#' @seealso
-#' \code{\link{load_models}}, \code{\link{compute_TE_singscores}},
-#' \code{\link{singscore::simpleScore}}
-#' @export
-EmbryoRadar_pred <- function(ExpressionSet = NULL, classes = NULL,
-                       model = c("trimmed","200","30","10"),
-                       default_threshold = .5,
-                       max_score = FALSE, singscore = FALSE,
-                       weighted = FALSE, sumddCT = FALSE, ref = NULL,
-                       input_gene_annotations = c("original", "ensembl", "gene_name"),
-                       threshold = c("default","simulation_2.0","refined","stringent"),
-                       tissue_origin = NULL) {
-  require(data.table)
-  require(multiclassPairs)
-
-  model <- model[1]
-  threshold <- threshold[1]
-  input_gene_annotations <- input_gene_annotations[1]
-
-  data_dir <- system.file("extdata/classifier2.0", package = "EmbryoRadar")
-
-  thr_file <- switch(threshold,
-                     "refined" = file.path(data_dir, "refined_threshold.rds"),
-                     "stringent" = file.path(data_dir, "threshold_ver1.rds"),
-                     "default" = file.path(data_dir, "embryo_threshold_roc_30.csv"),
-                     "simulation_2.0" = file.path(data_dir, "simulation_2.0_threshold.csv"))
-  thr <- if (grepl("\\.rds$", thr_file)) readRDS(thr_file) else data.table::fread(thr_file)
-
-  lr <- load_models(model = model, input_gene_annotations = input_gene_annotations)$model
-  features <- unique(unlist(lapply(lr$classifiers, function(x) unique(c(x$TSPs[,1], x$TSPs[,2])))))
-  if (is.null(classes)) classes <- names(lr$classifiers)
-
-  message("Predicting ...")
-
-  if (sumddCT) {
-    message("Calculating sumddCT for each rule")
-    out <- setNames(lapply(classes, function(cl) {
-      message(paste0("Scoring ", cl))
-      pb <- txtProgressBar(min = 0, max = nrow(lr$classifiers[[cl]]$TSPs),
-                           style = 3)
-      score_dat <- lapply(seq_len(nrow(lr$classifiers[[cl]]$TSPs)),
-                          function(i) {
-                            print(i)
-                            hi <- lr$classifiers[[cl]]$TSPs[i, 1]
-                            lo <- lr$classifiers[[cl]]$TSPs[i, 2]
-                            cn <- paste0(hi,"-",lo)
-                            setTxtProgressBar(pb, i)
-                            if (all(hi %in% rownames(ExpressionSet), lo %in% rownames(ExpressionSet))) {
-                              if ("ExpressionSet" %in% class(ExpressionSet)) {
-                                df <- data.frame(ExpressionSet[hi, ]@assayData$exprs -
-                                                   ExpressionSet[lo, ]@assayData$exprs)
-                              } else {
-                                df <- data.frame(ExpressionSet[hi, ] - ExpressionSet[lo, ])
-                                colnames(df) <- cn
-                              }
-                            } else {
-                              df <- data.frame(rep(NA, ncol(ExpressionSet)))
-                              colnames(df) <- cn
-                            }
-                            return(df)
-                          })
-      close(pb)
-      score_dat <- suppressMessages(dplyr::bind_cols(score_dat))
-      score_dat <- data.frame(sample = colnames(ExpressionSet),
-                              mean_sumddCT = rowMeans(score_dat, na.rm = TRUE),
-                              score_dat)
-      list(model = lr, prediction = score_dat, features = c(lr$classifiers[[cl]]$TSPs[,
-                                                                                      1], lr$classifiers[[cl]]$TSPs[, 2]))
-    }), nm = classes)
-    return(out)
-  }
-
-  if (singscore) {
-    require(singscore)
-    message("Applying rules with singscore")
-    rankData <- singscore::rankGenes(ExpressionSet)
-    out <- setNames(lapply(classes, function(cl){
-      message(paste0("Scoring ",cl))
-      pb <- txtProgressBar(min = 0, max = nrow(lr$classifiers[[cl]]$TSPs), style = 3)
-      score_dat <- lapply(seq_len(nrow(lr$classifiers[[cl]]$TSPs)), function(i) {
-        hi <- lr$classifiers[[cl]]$TSPs[i,1]; lo <- lr$classifiers[[cl]]$TSPs[i,2]
-        setTxtProgressBar(pb, i)
-        if (hi %in% rownames(rankData) & lo %in% rownames(rankData)) {
-          s <- singscore::simpleScore(rankData, upSet = hi, downSet = lo)
-        } else if (hi %in% rownames(rankData)) {
-          s <- singscore::simpleScore(rankData, upSet = hi)
-        } else {
-          s <- singscore::simpleScore(rankData, upSet = NA, downSet = NA)
-        }
-        s$Weighted_score <- s$TotalScore * lr$classifiers[[cl]]$score[i]
-        data.table::data.table(score = if (weighted) s$Weighted_score else s$TotalScore)
-      })
-      close(pb)
-      score_dat <- suppressMessages(setNames(dplyr::bind_cols(score_dat),
-                                             paste0(lr$classifiers[[cl]]$TSPs[,1], "-", lr$classifiers[[cl]]$TSPs[,2])))
-      score_dat <- cbind(sample = colnames(rankData),
-                         mean_singscore = rowMeans(score_dat, na.rm = TRUE), score_dat)
-      list(model = lr, prediction = score_dat,
-           features = c(lr$classifiers[[cl]]$TSPs[,1], lr$classifiers[[cl]]$TSPs[,2]))
-    }), nm = classes)
-    return(out)
-  }
-
-  lr_res_pred <- multiclassPairs::predict_one_vs_rest_TSP(
-    classifier = lr, Data = ExpressionSet,
-    tolerate_missed_genes = TRUE, weighted_votes = TRUE,
-    classes = classes, verbose = TRUE
-  )
-
-  mat <- lr_res_pred$Maternal > thr$threshold[thr$class=="Maternal"]
-  zga <- lr_res_pred$ZGA > thr$threshold[thr$class=="ZGA"]
-  mor <- lr_res_pred$Morula > thr$threshold[thr$class=="Morula"]
-  EPI <- lr_res_pred$EPI > thr$threshold[thr$class=="ICM"]
-  te  <- lr_res_pred$TE > thr$threshold[thr$class=="TE"]
-  nor <- lr_res_pred$Adult > thr$threshold[thr$class=="Normal"]
-  lr_res_pred$prediction <- vapply(seq_along(mat), function(i) {
-    if (all(!mat[i],!zga[i],!mor[i],!EPI[i],!te[i],!nor[i])) "unclassified" else
-      paste0(c("Maternal","ZGA","Morula","EPI","TE","Adult")[c(mat[i],zga[i],mor[i],EPI[i],te[i],nor[i])], collapse="&")
-  }, character(1))
-
-  class(lr_res_pred) <- "data.frame"
-  # colnames(lr_res_pred)[which(colnames(lr_res_pred) == "EPI")] <- "EPI"
-  # colnames(lr_res_pred)[which(colnames(lr_res_pred) == "Adult")] <- "Adult"
-  list(model = lr, prediction = lr_res_pred, features = features)
+# Resolve exact, installed resource names (also on case-sensitive systems).
+.resource_path <- function(file) {
+  path <- system.file("extdata", "classifier2.0", file, package = "EmbryoRadar")
+  if (!nzchar(path) || !file.exists(path))
+    stop("Bundled resource is unavailable: ", file, ". Reinstall EmbryoRadar; no substitute resource will be used.")
+  path
 }
 
+.expression_matrix <- function(x) {
+  if (inherits(x, "ExpressionSet")) {
+    if (!requireNamespace("Biobase", quietly = TRUE)) stop("ExpressionSet input requires optional package Biobase.")
+    x <- Biobase::exprs(x)
+  }
+  x <- as.matrix(x)
+  if (!is.numeric(x) || length(dim(x)) != 2L || any(dim(x) == 0L))
+    stop("ExpressionSet must be a nonempty numeric genes-by-samples matrix.")
+  if (is.null(rownames(x)) || anyNA(rownames(x)) || anyDuplicated(rownames(x)))
+    stop("ExpressionSet requires unique, nonmissing gene row names.")
+  if (any(!is.finite(x))) stop("ExpressionSet must contain finite values.")
+  if (is.null(colnames(x))) colnames(x) <- paste0("sample_", seq_len(ncol(x)))
+  if (anyNA(colnames(x)) || anyDuplicated(colnames(x))) stop("Sample names must be unique and nonmissing.")
+  x
+}
 
+# Compatibility with multiclassPairs 0.4.3 / switchBox 1.46.0.
+# switchBox's `both` branch assigns strict >; its subsequent +0.5 expression
+# is a separate statement and does NOT add half a vote. Preserve actual output.
+.predict_pairs <- function(classifier, Data, classes) {
+  scores <- matrix(NA_real_, ncol(Data), length(classes),
+                   dimnames = list(colnames(Data), classes))
+  for (cl in classes) {
+    z <- classifier$classifiers[[cl]]
+    keep <- z$TSPs[, 1] %in% rownames(Data) & z$TSPs[, 2] %in% rownames(Data)
+    if (!any(keep)) stop("No complete gene pairs available for class ", cl, ".")
+    if (!all(keep)) warning("Ignoring ", sum(!keep), " missing-gene rules for ", cl, ".", call. = FALSE)
+    # Upstream subsets TSPs and weights but leaves tieVote unchanged. Retain
+    # that behavior too (all bundled tieVote entries currently equal 'both').
+    pairs <- z$TSPs[keep, , drop = FALSE]
+    weights <- z$score[keep]
+    comparisons <- matrix(NA_real_, ncol(Data), nrow(pairs))
+    for (i in seq_len(nrow(pairs))) {
+      hi <- Data[pairs[i, 1], ]
+      lo <- Data[pairs[i, 2], ]
+      strict <- is.null(z$tieVote) || z$tieVote[i] == "both" || z$tieVote[i] == z$labels[2]
+      comparisons[, i] <- if (strict) hi > lo else hi >= lo
+    }
+    scores[, cl] <- rowSums(t(t(comparisons) * weights)) / sum(weights)
+  }
+  # max.col's default tolerance, first/last tie handling, and class order match
+  # multiclassPairs. Keep the original NA/character tie_flag column convention.
+  first <- classes[max.col(scores, ties.method = "first")]
+  last <- classes[max.col(scores, ties.method = "last")]
+  out <- as.data.frame(scores, check.names = FALSE)
+  out$max_score <- first
+  out$tie_flag <- rep(NA, nrow(out))
+  out$tie_flag[first != last] <- "score_tie"
+  out
+}
+
+EmbryoRadar_pred <- function(ExpressionSet = NULL, classes = NULL,
+                             model = c("trimmed", "200", "30", "10"),
+                             default_threshold = .5,
+                             max_score = FALSE, singscore = FALSE,
+                             weighted = FALSE, sumddCT = FALSE, ref = NULL,
+                             input_gene_annotations = c("original", "ensembl", "gene_name"),
+                             threshold = c("default", "simulation_2.0", "refined", "stringent"),
+                             tissue_origin = NULL,
+                             block_size = 1000) {
+  # These options were silently ignored by the upstream blockwise function.
+  # Reject requests rather than silently implying a different scientific method.
+  if (!identical(default_threshold, .5) || !identical(max_score, FALSE) ||
+      !identical(singscore, FALSE) || !identical(weighted, FALSE) ||
+      !identical(sumddCT, FALSE) || !is.null(ref) || !is.null(tissue_origin))
+    stop("Core blockwise prediction supports weighted k-TSP voting with bundled thresholds only; default_threshold, max_score, singscore, weighted, sumddCT, ref and tissue_origin must retain their defaults. Legacy analysis code is retained under extras/ in the source repository.")
+  model <- match.arg(model)
+  input_gene_annotations <- match.arg(input_gene_annotations)
+  threshold <- match.arg(threshold)
+  thr_file <- switch(threshold,
+    default = "embryo_threshold_roc_30.csv",
+    simulation_2.0 = "simulation_2.0_threshold.csv",
+    refined = "refined_threshold.rds", stringent = "threshold_ver1.rds")
+  thr_path <- .resource_path(thr_file)
+  thr <- if (grepl("\\.rds$", thr_path)) readRDS(thr_path) else utils::read.csv(thr_path, check.names = FALSE)
+  loaded <- load_models(model, input_gene_annotations)
+  lr <- loaded$model
+  if (is.null(classes)) classes <- names(lr$classifiers)
+  if (!is.character(classes) || !length(classes) || anyNA(classes) ||
+      anyDuplicated(classes) || any(!classes %in% names(lr$classifiers)))
+    stop("classes must contain unique names from the selected model: ", paste(names(lr$classifiers), collapse = ", "))
+  if (!is.null(block_size) && (!is.numeric(block_size) || length(block_size) != 1L ||
+      !is.finite(block_size) || block_size < 1 || block_size != floor(block_size)))
+    stop("block_size must be NULL or a positive finite integer.")
+  x <- .expression_matrix(ExpressionSet)
+  if (is.null(block_size)) block_size <- ncol(x)
+  starts <- seq(1, ncol(x), by = min(block_size, ncol(x)))
+  blocks <- lapply(starts, function(start) .predict_pairs(lr,
+      x[, seq.int(start, min(start + block_size - 1, ncol(x))), drop = FALSE], classes))
+  out <- do.call(rbind, blocks)
+  rownames(out) <- colnames(x)
+  # Upstream threshold labels use ICM/Normal; do not rename the model or score
+  # columns. Prediction labels retain the public EPI/Adult vocabulary.
+  label_order <- c("Maternal", "ZGA", "Morula", "EPI", "TE", "Adult")
+  canonical <- function(n) { n[n == "ICM"] <- "EPI"; n[n == "Normal"] <- "Adult"; n }
+  thr_labels <- canonical(thr$class)
+  score_labels <- canonical(classes)
+  called <- matrix(FALSE, nrow(out), length(label_order), dimnames = list(NULL, label_order))
+  for (i in seq_along(classes)) {
+    label <- score_labels[i]
+    if (!label %in% label_order) next # SC has no bundled threshold; upstream omitted it.
+    ind <- which(thr_labels == label)
+    if (length(ind) != 1L || !is.finite(thr$threshold[ind])) stop("Missing or ambiguous threshold for ", label)
+    called[, label] <- out[[classes[i]]] > thr$threshold[ind]
+  }
+  out$prediction <- vapply(seq_len(nrow(out)), function(i) {
+    labels <- label_order[called[i, ]]
+    if (length(labels)) paste(labels, collapse = "&") else "unclassified"
+  }, character(1))
+  list(model = lr, prediction = out, features = loaded$features)
+}
+
+# Backward-compatible name; both entry points use exactly the same code.
+EmbryoRadar_pred_blockwise <- EmbryoRadar_pred
