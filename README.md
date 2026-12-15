@@ -1,8 +1,17 @@
 # EmbryoRadar
 
-Load the original bundled embryo classifiers, calculate TPM, and run weighted
-k-TSP predictions in blocks. Core matrix inference needs **no external R packages**.
-Model files and weights are unchanged. R >= 3.5.0 is declared; validation used R 4.5.3.
+<!-- badges: start -->
+[license]: ./LICENSE
+[badge-license]: https://img.shields.io/badge/License-GPLv3-blue.svg
+
+[![License: GPL v3][badge-license]][license]
+<!-- badges: end -->
+
+![EmbryoRadar logo](extras/vignettes/EmbryoRadar_square.png)
+
+EmbryoRadar is an R package to classify bulk RNA-seq datasets
+using the k top-score pairs (kTSP) algorithm trained on
+pre-implantation embryo expression datasets.
 
 ## Install directly from GitHub
 
@@ -45,21 +54,22 @@ library(EmbryoRadar)
 No compiler, devtools, pak, Pandoc or vignette builder is needed for the core.
 An existing R installation is required.
 
+## Getting started
+
+You can access a rendered version of the [vignette with an example usage case here][vignette].
+
 ## Predict
 
 ```r
 library(EmbryoRadar)
 m <- load_models(model = "trimmed", input_gene_annotations = "gene_name")
+
 # expr: numeric matrix, genes in unique row names, samples in unique column names.
 # Supply the required model genes whenever possible. Do not change within-sample
 # gene ordering through gene-specific preprocessing unless scientifically justified.
-# result <- EmbryoRadar_pred(expr, model = "trimmed",
-#   input_gene_annotations = "gene_name", block_size = 1000)
-# result$prediction
-
-counts <- matrix(c(100, 200, 300, 50, 100, 150), 3,
-                 dimnames = list(c("A", "B", "C"), c("s1", "s2")))
-calculate_tpm(counts, c(1000, 2000, 3000))
+result <- EmbryoRadar_pred(expr, model = "trimmed",
+  input_gene_annotations = "gene_name", block_size = 1000)
+result$prediction
 ```
 
 Models: `trimmed` (default; includes SC), `200`, `30`, `10`. Annotations:
@@ -98,3 +108,5 @@ preserves upstream behavior and is not a new calibration claim.
 
 See [INSTALLATION_AUDIT.md](INSTALLATION_AUDIT.md) for exact dependency changes,
 validation results and scientific compatibility limitations.
+
+[vignette]: https://github.com/eckmaslab/EmbryoRadar/blob/main/extras/docs/getting-started.md

@@ -1,0 +1,87 @@
+---
+title: "Getting Started with EmbryoRadar"
+output:
+  github_document: default
+  rmarkdown::html_vignette: default
+vignette: >
+  %\VignetteIndexEntry{Getting Started with EmbryoRadar}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r load_packages}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5,
+  message = TRUE,
+  warning = TRUE
+)
+suppressMessages({
+  library(EmbryoRadar)
+  library(ggplot2)
+})
+```
+
+Getting Started with EmbryoRadar
+
+This vignette demonstrates the main workflow for using the EmbryoRadar package:
+
+ - Loading a trained multiclass k-TSP model
+ - Predicting Pre-implantation embryo classes from bulk RNA-seq data
+ - Visualising predictions
+
+```{r embryo_radar_score}
+# ================================
+# Full Example Workflow
+# ================================
+
+# ---- Load the dataset (ExpressionSet) ----
+# this is a Biobase::ExpressionSet object
+skcm <- readRDS(system.file("extdata/classifier2.0/GSE232692_exprset.rds",
+                            package = "EmbryoRadar"))
+skcm
+
+# Inspect expression and sample features
+Biobase::exprs(skcm)[1:3, 1:3]
+
+# ---- Run the classifier ----
+pred <- EmbryoRadar_pred(ExpressionSet = skcm,
+                         input_gene_annotations = "ensembl",
+                         threshold = "simulation_2.0",
+                         model = "trimmed",
+                         max_score = FALSE)
+head(pred$prediction)
+```
+
+
+```{r plot_embryo_radar_score}
+# ---- Check sample alignment ----
+all(pred$prediction$sample == Biobase::sampleNames(skcm))
+
+# ---- Visualize prediction results ----
+plot_df <- pred$prediction |>
+  tibble::rownames_to_column("Sample") |>
+  tidyr::separate(Sample, into = c("Day", "Rep"), "_") |>
+  tidyr::pivot_longer(
+    cols = c(Maternal, ZGA, Morula, EPI, TE, Adult, SC),
+    names_to = "class",
+    values_to = "probability"
+  ) |>
+  dplyr::mutate(class = factor(class,
+                        levels = c("Maternal", "ZGA", "Morula",
+                                   "EPI", "TE", "Adult", "SC")))
+
+ggplot(plot_df, aes(x = Day, y = probability)) +
+  geom_boxplot(outlier.alpha = 0) +
+  geom_jitter(width = 0.1, height = 0, alpha = 0.6) +
+  labs(title = "EmbryoRadar class probabilities", x = NULL, y = "Probability") +
+  facet_wrap(~class) +
+  theme_bw()
+```
+
+```{r session_info}
+# ---- Reproducibility info ----
+sessionInfo()
+```
