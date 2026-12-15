@@ -2,7 +2,9 @@
 title: "Getting Started with EmbryoRadar"
 output:
   github_document: default
-  rmarkdown::html_vignette: default
+  rmarkdown::html_vignette:
+    self_contained: true
+    keep_md: false
 vignette: >
   %\VignetteIndexEntry{Getting Started with EmbryoRadar}
   %\VignetteEngine{knitr::rmarkdown}
