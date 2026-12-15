@@ -26,30 +26,31 @@ suppressMessages({
 })
 ```
 
-Getting Started with EmbryoRadar
-
 This vignette demonstrates the main workflow for using the EmbryoRadar package:
 
  - Loading a trained multiclass k-TSP model
  - Predicting Pre-implantation embryo classes from bulk RNA-seq data
  - Visualising predictions
 
+As example, let's score bulk RNA-seq data for an experiment differentiating hiPSCs towards the trophoectoderm lineage using retinoic acid and a Wnt signaling agonist (GEO: [GSE232692](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE232692), PMID: [39107470](https://pubmed.ncbi.nlm.nih.gov/39107470/)).
+The expectation is that the stem cell (SC) score decreases overtime, while the trophoectoderm score (TE) increases.
+
 ```{r embryo_radar_score}
 # ================================
 # Full Example Workflow
 # ================================
 
-# ---- Load the dataset (ExpressionSet) ----
-# this is a Biobase::ExpressionSet object
-skcm <- readRDS(system.file("extdata/classifier2.0/GSE232692_exprset.rds",
+# ---- Load the dataset (Data Frame) ----
+# this is a data.frame object containing a subset of genes and TPMs
+expr <- readRDS(system.file("extdata/classifier2.0/GSE232692_df_sub.rds",
                             package = "EmbryoRadar"))
-skcm
 
 # Inspect expression and sample features
-Biobase::exprs(skcm)[1:3, 1:3]
+dim(expr)
+head(expr)
 
 # ---- Run the classifier ----
-pred <- EmbryoRadar_pred(ExpressionSet = skcm,
+pred <- EmbryoRadar_pred(ExpressionSet = expr,
                          input_gene_annotations = "ensembl",
                          threshold = "simulation_2.0",
                          model = "trimmed",
@@ -59,9 +60,6 @@ head(pred$prediction)
 
 
 ```{r plot_embryo_radar_score}
-# ---- Check sample alignment ----
-all(pred$prediction$sample == Biobase::sampleNames(skcm))
-
 # ---- Visualize prediction results ----
 plot_df <- pred$prediction |>
   tibble::rownames_to_column("Sample") |>
@@ -72,8 +70,8 @@ plot_df <- pred$prediction |>
     values_to = "probability"
   ) |>
   dplyr::mutate(class = factor(class,
-                        levels = c("Maternal", "ZGA", "Morula",
-                                   "EPI", "TE", "Adult", "SC")))
+                               levels = c("Maternal", "ZGA", "Morula",
+                                          "EPI", "TE", "Adult", "SC")))
 
 ggplot(plot_df, aes(x = Day, y = probability)) +
   geom_boxplot(outlier.alpha = 0) +
@@ -82,6 +80,8 @@ ggplot(plot_df, aes(x = Day, y = probability)) +
   facet_wrap(~class) +
   theme_bw()
 ```
+
+The SC score decreases from day 1 of differentiation, while the TE score increases from day 5.
 
 ```{r session_info}
 # ---- Reproducibility info ----
