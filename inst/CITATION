@@ -1,0 +1,14 @@
+bibentry(
+  bibtype = "Misc",
+  title = "Pervasive expression of early embryonic programs in cancer has stage-dependent survival impact",
+  author = c(
+    person("Tongtong", "Wang"),
+    person("Benjamin", "Hernandez-Rodriguez"),
+    person("Janith", "Seneviratne"),
+    person("Melanie A.", "Eckersley-Maslin")
+  ),
+  year = "2026",
+  doi = "10.64898/2026.10.13.758949",
+  url = "https://doi.org/10.64898/2026.10.13.758949",
+  note = "Preprint"
+)

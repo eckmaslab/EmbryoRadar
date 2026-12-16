@@ -4,6 +4,30 @@ Local cleanup based on upstream commit `6c9e1cec1f44bfaa7c5846c4d3ed0d6f5d1bc412
 The initial cleanup was validated locally before publication was authorized.
 Package version: 1.0.1. Validation platform: R 4.5.3, macOS arm64.
 
+## Compatibility and scope
+
+- Weighted votes match multiclassPairs 0.4.3 and switchBox 1.46.0, including
+  zero votes for equal-expression pairs. The upstream `both` label does not
+  actually implement half votes. This behavior is deliberately preserved.
+- Missing-gene rules are omitted and remaining weights renormalized, with a warning.
+  A class with no complete pairs stops rather than producing undefined scores.
+- `max_score` and `tie_flag` remain output columns. The `max_score` argument was
+  ignored upstream; requests changing it now stop explicitly.
+- SC contributes to scores, maximum and ties but has no bundled call threshold;
+  it remains absent from the combined `prediction` label, as upstream.
+- Blockwise `singscore`, `sumddCT`, `weighted`, `ref`, `tissue_origin` and custom
+  `default_threshold` requests previously did nothing. Nondefault values now stop.
+- `EmbryoRadar_pred()` is the main blockwise-capable entry point, in
+  `R/EmbryoRadar_pred.R`. `EmbryoRadar_pred_blockwise()` remains an identical alias.
+  Its former singscore/DeltaDeltaCt modes are outside this core package.
+- Optional `Matrix` supports sparse input conversion; optional `Biobase` supports
+  ExpressionSet input. Each block is scored independently, but input is still
+  densified once, as upstream; this is not a sparse-memory scalability fix.
+- Nonessential analysis functions, gene-set workflows, old help and vignettes are
+  preserved under `extras/` in this repository, excluded from the installed core.
+  They are **not exported or supported by this core build**. See the audit for
+  their dependency requirements; they have not been repaired or validated here.
+
 ## Dependencies before and after
 
 Before: Depends R >= 3.5.0. Imports (20): data.table, ggplot2, dplyr,

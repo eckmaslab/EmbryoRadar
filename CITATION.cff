@@ -1,0 +1,28 @@
+cff-version: 1.2.0
+message: "If you use EmbryoRadar, please cite the associated preprint."
+title: "EmbryoRadar"
+type: software
+authors:
+  - family-names: Wang
+    given-names: Tongtong
+  - family-names: Hernandez-Rodriguez
+    given-names: Benjamin
+  - family-names: Seneviratne
+    given-names: Janith
+  - family-names: Eckersley-Maslin
+    given-names: Melanie A.
+version: 1.0.1
+preferred-citation:
+  type: article
+  authors:
+    - family-names: Wang
+      given-names: Tongtong
+    - family-names: Hernandez-Rodriguez
+      given-names: Benjamin
+    - family-names: Seneviratne
+      given-names: Janith
+    - family-names: Eckersley-Maslin
+      given-names: Melanie A.
+  title: "Pervasive expression of early embryonic programs in cancer has stage-dependent survival impact"
+  year: 2026
+  doi: "10.64898/2026.10.13.758949"
