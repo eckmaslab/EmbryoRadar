@@ -8,6 +8,7 @@
 .Rapp.history
 *.Rapp.history
 rsconnect/
+*.Rcheck/
 
 # RStudio
 .Rproj.user

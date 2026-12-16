@@ -6,3 +6,5 @@
 ^extras$
 ^audit$
 ^INSTALLATION_AUDIT.md$
+^vignettes/getting-started\.html$
+^LICENSE\.md$

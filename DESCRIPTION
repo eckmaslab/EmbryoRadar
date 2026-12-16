@@ -9,7 +9,7 @@ Authors@R: c(
 Description: Load bundled pre-implantation embryo classifiers, calculate
     transcripts per million, and predict expression resemblance using weighted
     gene-pair rules in sample blocks. Core matrix inference uses only R.
-License: GPL-3 + file LICENSE
+License: GPL-3
 Encoding: UTF-8
 Depends:
     R (>= 3.5.0)
